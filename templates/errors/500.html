@@ -1,0 +1,13 @@
+
+{# D:\Documents\Desktop\App_Trat_residuos\templates\errors\500.html #}
+{% extends "base.html" %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center mt-5">
+            <h1 class="display-1">500</h1>
+            <h2 class="mb-4">Error Interno del Servidor</h2>
+            <p class="lead">Algo salió mal en nuestros servidores. Por favor, inténtalo de nuevo más tarde o contacta al administrador.</p>
+            <a href="{{ url_for('companies.list_companies') }}" class="btn btn-primary mt-3">Volver al Inicio</a>
+        </div>
+    </div>
+{% endblock %}

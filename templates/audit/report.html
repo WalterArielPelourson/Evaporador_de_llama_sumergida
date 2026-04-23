@@ -1,0 +1,131 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\audit\report.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ title }}</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">Filtros de Búsqueda</div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('audit.view_audit_logs') }}" class="row g-3">
+                <div class="col-md-3">
+                    {{ form.start_date.label(class="form-label") }}
+                    {{ form.start_date(class="form-control") }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.end_date.label(class="form-label") }}
+                    {{ form.end_date(class="form-control") }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.action_type.label(class="form-label") }}
+                    {{ form.action_type(class="form-select") }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.model_name.label(class="form-label") }}
+                    {{ form.model_name(class="form-control") }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.user_id.label(class="form-label") }}
+                    {{ form.user_id(class="form-select") }}
+                </div>
+                <div class="col-12 mt-3">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('audit.view_audit_logs') }}" class="btn btn-secondary">Limpiar Filtros</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if audit_logs.items %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mt-3">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha y Hora</th>
+                    <th>Usuario</th>
+                    <th>Tipo de Acción</th>
+                    <th>Modelo</th>
+                    <th>ID Registro</th>
+                    <th>Valores Antiguos</th>
+                    <th>Valores Nuevos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs.items %}
+                <tr>
+                    <td>{{ log.id }}</td>
+                    <td>{{ log.timestamp|format_datetime }}</td>
+                    <td>{{ log.user.first_name }} {{ log.user.last_name }} ({{ log.user.email }}) {% if not log.user %}N/A{% endif %}</td>
+                    <td>{{ log.action_type }}</td>
+                    <td>{{ log.model_name }}</td>
+                    <td>{{ log.record_id if log.record_id else 'N/A' }}</td>
+                    <td>
+                        {% if log.old_values %}
+                            <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#oldValues{{ log.id }}" aria-expanded="false" aria-controls="oldValues{{ log.id }}">
+                                Ver
+                            </button>
+                            <div class="collapse" id="oldValues{{ log.id }}">
+                                <pre class="card card-body bg-light mt-2 small">{{ log.get_old_values() | tojson(indent=2) }}</pre>
+                            </div>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.new_values %}
+                            <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#newValues{{ log.id }}" aria-expanded="false" aria-controls="newValues{{ log.id }}">
+                                Ver
+                            </button>
+                            <div class="collapse" id="newValues{{ log.id }}">
+                                <pre class="card card-body bg-light mt-2 small">{{ log.get_new_values() | tojson(indent=2) }}</pre>
+                            </div>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Paginación #}
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            {# Prepara los argumentos de la URL excluyendo 'page' para evitar TypeError #}
+            {% set args = request.args.copy() %}
+            {% if 'page' in args %}{% do args.pop('page') %}{% endif %}
+
+            {% if audit_logs.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('audit.view_audit_logs', page=audit_logs.prev_num, **args) }}">Anterior</a></li>
+            {% else %}
+                <li class="page-item disabled"><a class="page-link" href="#">Anterior</a></li>
+            {% endif %}
+            {% for page_num in audit_logs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if audit_logs.page == page_num %}
+                        <li class="page-item active"><a class="page-link" href="{{ url_for('audit.view_audit_logs', page=page_num, **args) }}">{{ page_num }}</a></li> {# Corrección aquí #}
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="{{ url_for('audit.view_audit_logs', page=page_num, **args) }}">{{ page_num }}</a></li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if audit_logs.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('audit.view_audit_logs', page=audit_logs.next_num, **args) }}">Siguiente</a></li>
+            {% else %}
+                <li class="page-item disabled"><a class="page-link" href="#">Siguiente</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="alert alert-info mt-3" role="alert">
+        No se encontraron registros de auditoría con los filtros aplicados.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

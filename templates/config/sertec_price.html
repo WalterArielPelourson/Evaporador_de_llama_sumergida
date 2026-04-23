@@ -1,0 +1,129 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\config\sertec.html #}
+
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title mb-4">Registrar Nuevo Valor SERTEC</h2>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.value_usd_per_kg.label(class="form-label") }}
+                        {{ form.value_usd_per_kg(class="form-control", type="number", step="0.001") }}
+                        {% if form.value_usd_per_kg.errors %}<div class="invalid-feedback d-block">{% for error in form.value_usd_per_kg.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title mb-4">Valor Actual del Kilo SERTEC</h2>
+                <p class="fs-4">
+                    {% if current_sertec_price %}
+                        <strong>{{ "%.3f"|format(current_sertec_price.value_usd_per_kg) }} USD/kg</strong>
+                        <small class="text-muted">(Desde el {{ current_sertec_price.effective_date | format_datetime }})</small>
+                    {% else %}
+                        No hay valores registrados.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 shadow-sm mt-4">
+        <h2 class="card-title mb-4">Historial de Precios SERTEC</h2>
+        {% if history %}
+            {# Puedes poner aquí un canvas para el gráfico si pasas chart_data_sertec #}
+            <div class="mb-4">
+                <canvas id="sertecPriceChart"></canvas>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Valor (USD/kg)</th>
+                            <th>Fecha de Registro</th>
+                            <th>Registrado por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in history %}
+                        <tr>
+                            <td>{{ "%.3f"|format(entry.value_usd_per_kg) }}</td>
+                            <td>{{ entry.effective_date | format_datetime }}</td>
+                            <td>{{ entry.user_first_name }} {{ entry.user_last_name }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No hay historial de precios SERTEC para mostrar.</p>
+        {% endif %}
+    </div>
+
+    {% if chart_data_sertec %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctxSertec = document.getElementById('sertecPriceChart').getContext('2d');
+            const historyDataSertec = {{ chart_data_sertec | tojson }};
+
+            if (historyDataSertec && historyDataSertec.length > 0) {
+                const labelsSertec = historyDataSertec.map(entry => new Date(entry.effective_date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }));
+                const valuesSertec = historyDataSertec.map(entry => entry.value_usd_per_kg);
+
+                new Chart(ctxSertec, {
+                    type: 'line',
+                    data: {
+                        labels: labelsSertec,
+                        datasets: [{
+                            label: 'Valor USD/kg SERTEC',
+                            data: valuesSertec,
+                            borderColor: 'var(--blue-primary)',
+                            backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tendencia del Precio SERTEC (USD/kg)'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Valor (USD/kg)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Fecha'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    {% endif %}
+{% endblock content %}

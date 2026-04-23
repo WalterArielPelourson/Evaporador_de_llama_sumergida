@@ -1,0 +1,121 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\reports\treatment_summary.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ title }}</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">Filtros de Reporte</div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports.treatment_summary_report') }}" class="row g-3">
+                {{ form.hidden_tag() }} {# Protección CSRF #}
+                <div class="col-md-3">
+                    {{ form.start_date.label(class="form-label") }}
+                    {{ form.start_date(class="form-control") }}
+                    {% for error in form.start_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.end_date.label(class="form-label") }}
+                    {{ form.end_date(class="form-control") }}
+                    {% for error in form.end_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.week_number.label(class="form-label") }}
+                    {{ form.week_number(class="form-control") }}
+                    {% for error in form.week_number.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.year.label(class="form-label") }}
+                    {{ form.year(class="form-control") }}
+                    {% for error in form.year.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                    {# MODIFICADO: Ahora usa form.plant_id en lugar de form.plant #}
+                    {{ form.plant_id.label(class="form-label") }}
+                    {{ form.plant_id(class="form-select") }}
+                    {% for error in form.plant_id.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-12 mt-3">
+                    {{ form.submit(class="btn btn-primary me-2") }}
+                    <a href="{{ url_for('reports.treatment_summary_report') }}" class="btn btn-secondary">Limpiar Filtros</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <h4>Errores en el formulario:</h4>
+        <ul>
+            {% for field, errors in form.errors.items() %}
+                {% if field != 'csrf_token' %}
+                    <li><strong>{{ field }}:</strong> {{ errors | join(', ') }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if summary_data and (summary_data.total_working_hours > 0 or summary_data.sum_net_weight_ibc_kg > 0 or summary_data.sum_meter_difference_m3 > 0 or summary_data.costo_gas_consumido_usd > 0 or summary_data.usd_per_kilo_treated > 0) %}
+        <div class="card p-4 shadow-sm mt-4">
+            <h3 class="card-title mb-3">Métricas de Resumen</h3>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>Suma de Horas Totales:</h5>
+                        <p class="fs-4"><strong>{{ "%.2f"|format(summary_data.total_working_hours) }} hs</strong></p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>Peso Evaporado:</h5>
+                        <p class="fs-4"><strong>{{ "%.2f"|format(summary_data.sum_net_weight_ibc_kg) }} kg</strong></p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>m³ Consumidos de Gas :</h5>
+                        <p class="fs-4"><strong>{{ "%.2f"|format(summary_data.sum_meter_difference_m3) }} m³</strong></p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>Costo de Gas Consumido:</h5>
+                        <p class="fs-4"><strong>U$D {{ "%.2f"|format(summary_data.costo_gas_consumido_usd) }}</strong></p>
+                        {% if latest_gas_price_value is not none and latest_gas_price_value > 0 %}
+                            <small class="text-muted"> (Precio del gas utilizado: U$D {{ "%.2f"|format(latest_gas_price_value) }} / m³)</small>
+                        {% else %}
+                            <small class="text-muted"> (Precio del gas no disponible para el cálculo)</small>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>USD por Kilo Evaporado:</h5>
+                        <p class="fs-4"><strong>U$D {{ "%.4f"|format(summary_data.usd_per_kilo_treated) }}</strong></p>
+                        <small class="text-muted"> (Costo de gas / Kilos Netos)</small>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>Kilos Evaporados por Hora:</h5>
+                        <p class="fs-4"><strong>{{ "%.2f"|format(summary_data.kilos_per_hour) }} kg/hs</strong></p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded">
+                        <h5>m³ de Gas por Kilo Tratado:</h5>
+                        <p class="fs-4"><strong>{{ "%.4f"|format(summary_data.m3_gas_per_kilo_treated) }} m³/kg</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+    <div class="alert alert-info mt-3" role="alert">
+        No hay datos para mostrar con los filtros seleccionados o el reporte no se ha generado.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

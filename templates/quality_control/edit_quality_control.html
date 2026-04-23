@@ -1,0 +1,134 @@
+<!-- D:\Documents\Desktop\App_Trat_residuos\templates\quality_control\edit_quality_control.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">{{ title }}</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('quality_control.edit_quality_control', control_id=control_id) }}" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.date.label(class="form-label") }}
+                            {{ form.date(class="form-control", type="date") }}
+                            {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.date.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.analysis_file.label(class="form-label") }}
+                            {{ form.analysis_file(class="form-control") }}
+                            {% if form.analysis_file.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.analysis_file.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Archivos permitidos: PDF, JPG, PNG, DOC, XLS, etc. (Max 16MB)</small>
+                            {% if qc.file_path %}
+                                <p class="mt-2">Archivo actual: 
+                                    <a href="{{ url_for('quality_control.download_quality_control_file', control_id=qc.id) }}" target="_blank">
+                                        {{ qc.file_path.split('/')[-1].split('\\')[-1] }} <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                    (Subir uno nuevo lo reemplazará)
+                                </p>
+                            {% else %}
+                                <p class="mt-2">No hay archivo adjunto.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.observations.label(class="form-label") }}
+                            {{ form.observations(class="form-control") }}
+                            {% if form.observations.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.observations.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+                        <h4>Parámetros de Análisis</h4>
+                        <div id="parameters-container">
+                            {# Itera sobre los sub-formularios de parámetros existentes #}
+                            {# Necesitamos el campo 'id' y 'delete' para la lógica de edición/eliminación #}
+                            {% for parameter_field in form.parameters %}
+                                {% include 'includes/_quality_control_parameter_field.html' with context %}
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm mt-3" id="add-parameter-btn">
+                            <i class="fas fa-plus me-1"></i> Añadir Parámetro
+                        </button>
+                        
+                        <div class="d-grid mt-4">
+                            {{ form.submit(class="btn btn-warning btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar con la cantidad de parámetros existentes o 0
+            // Filtra los elementos marcados para d-none para no contarlos como activos
+            let parameterCount = document.querySelectorAll('.parameter-entry:not(.d-none)').length; 
+            const parametersContainer = document.getElementById('parameters-container');
+            const addParameterBtn = document.getElementById('add-parameter-btn');
+            
+            addParameterBtn.addEventListener('click', function() {
+                const newEntryHtml = `
+                    <div class="row mb-3 align-items-end parameter-entry">
+                        <div class="col-md-5">
+                            <label for="parameters-${parameterCount}-description" class="form-label">Descripción del Parámetro</label>
+                            <input type="text" id="parameters-${parameterCount}-description" name="parameters-${parameterCount}-description" class="form-control" required>
+                            <input type="hidden" name="parameters-${parameterCount}-id" value=""> {# Nuevo parámetro no tiene ID #}
+                            <input type="hidden" name="parameters-${parameterCount}-delete" id="parameters-${parameterCount}-delete" value="False">
+                        </div>
+                        <div class="col-md-5">
+                            <label for="parameters-${parameterCount}-value" class="form-label">Valor</label>
+                            <input type="text" id="parameters-${parameterCount}-value" name="parameters-${parameterCount}-value" class="form-control" required>
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <button type="button" class="btn btn-danger remove-parameter-btn">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                parametersContainer.insertAdjacentHTML('beforeend', newEntryHtml);
+                parameterCount++;
+            });
+
+            // Delegación de eventos para botones de eliminar
+            parametersContainer.addEventListener('click', function(event) {
+                if (event.target.classList.contains('remove-parameter-btn') || event.target.closest('.remove-parameter-btn')) {
+                    const entryDiv = (event.target.closest('.remove-parameter-btn') || event.target).closest('.parameter-entry');
+                    if (entryDiv) {
+                        const deleteInput = entryDiv.querySelector('[name$="-delete"]');
+                        if (deleteInput) {
+                            deleteInput.value = 'True'; // Marcar para eliminación
+                            entryDiv.style.display = 'none'; // Ocultar visualmente
+                            entryDiv.classList.add('d-none'); // Añadir clase de Bootstrap para asegurar ocultamiento
+                        } else {
+                            entryDiv.remove(); // Si es un nuevo parámetro sin ID, simplemente eliminarlo del DOM
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

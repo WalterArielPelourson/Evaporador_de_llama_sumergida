@@ -1,0 +1,555 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\production\data_entry.html #}
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title text-center mb-4">{{ title }}</h2>
+                <form method="POST" action="" enctype="multipart/form-data"> {# IMPORTANTE: enctype para subida de archivos #}
+                    {{ form.hidden_tag() }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form.date.label(class="form-label") }}
+                            {{ form.date(class="form-control", type="date") }}
+                            {% if form.date.errors %}<div class="invalid-feedback d-block">{% for error in form.date.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="week_number_display" class="form-label">Número de Semana</label>
+                            <input type="text" id="week_number_display" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.shift.label(class="form-label") }}
+                            {{ form.shift(class="form-select") }}
+                            {% if form.shift.errors %}<div class="invalid-feedback d-block">{% for error in form.shift.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.start_time.label(class="form-label") }}
+                            {{ form.start_time(class="form-select") }}
+                            {% if form.start_time.errors %}<div class="invalid-feedback d-block">{% for error in form.start_time.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.end_time.label(class="form-label") }}
+                            {{ form.end_time(class="form-select") }}
+                            {% if form.end_time.errors %}<div class="invalid-feedback d-block">{% for error in form.end_time.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="working_hours_display" class="form-label">Horas Trabajadas</label>
+                        <input type="text" id="working_hours_display" class="form-control" readonly>
+                    </div>
+
+                    {# NUEVA SECCIÓN PARA DEMORAS #}
+                    <hr>
+                    <h4 class="mb-3">Registro de Demoras (Opcional)</h4>
+                    <div class="mb-3">
+                        <label for="operational_time_display" class="form-label">Tiempo Operativo del Equipo (Horas)</label>
+                        <input type="text" id="operational_time_display" class="form-control" readonly>
+                    </div>
+
+                    {# Selector del tipo de falla #}
+                    <div class="mb-3">
+                        {{ form.delay_type_selector.label(class="form-label") }}
+                        {{ form.delay_type_selector(class="form-select", id="delay_type_selector") }}
+                        {% if form.delay_type_selector.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_type_selector.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                    </div>
+
+                    {# Contenedores para los campos de tiempo de demoras, inicialmente ocultos #}
+                    <div id="delay_pump_fields" style="display: none;">
+                        <h5>Falla Bombas</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.delay_pump_start.label(class="form-label") }}
+                                {{ form.delay_pump_start(class="form-select") }}
+                                {% if form.delay_pump_start.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_pump_start.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.delay_pump_end.label(class="form-label") }}
+                                {{ form.delay_pump_end(class="form-select") }}
+                                {% if form.delay_pump_end.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_pump_end.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="delay_electric_fields" style="display: none;">
+                        <h5>Falla Eléctrica</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.delay_electric_start.label(class="form-label") }}
+                                {{ form.delay_electric_start(class="form-select") }}
+                                {% if form.delay_electric_start.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_electric_start.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.delay_electric_end.label(class="form-label") }}
+                                {{ form.delay_electric_end(class="form-select") }}
+                                {% if form.delay_electric_end.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_electric_end.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="delay_gas_fields" style="display: none;">
+                        <h5>Falla de Gas</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.delay_gas_start.label(class="form-label") }}
+                                {{ form.delay_gas_start(class="form-select") }}
+                                {% if form.delay_gas_start.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_gas_start.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.delay_gas_end.label(class="form-label") }}
+                                {{ form.delay_gas_end(class="form-select") }}
+                                {% if form.delay_gas_end.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_gas_end.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                                        
+                    <div id="delay_rebalse_fields" style="display: none;">
+                        <h5>Falla por Rebalse</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.delay_rebalse_start.label(class="form-label") }}
+                                {{ form.delay_rebalse_start(class="form-select") }}
+                                {% if form.delay_rebalse_start.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_rebalse_start.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.delay_rebalse_end.label(class="form-label") }}
+                                {{ form.delay_rebalse_end(class="form-select") }}
+                                {% if form.delay_rebalse_end.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_rebalse_end.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                  
+                    <div id="delay_otras_fields" style="display: none;">
+                        <h5>Otras</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.delay_otras_start.label(class="form-label") }}
+                                {{ form.delay_otras_start(class="form-select") }}
+                                {% if form.delay_otras_start.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_otras_start.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.delay_otras_end.label(class="form-label") }}
+                                {{ form.delay_otras_end(class="form-select") }}
+                                {% if form.delay_otras_end.errors %}<div class="invalid-feedback d-block">{% for error in form.delay_otras_end.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                  
+                    
+                    
+                    
+                    {# FIN SECCIÓN PARA DEMORAS #}
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.material_id.label(class="form-label") }}
+                            {{ form.material_id(class="form-select") }}
+                            {% if form.material_id.errors %}<div class="invalid-feedback d-block">{% for error in form.material_id.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="material_description_display" class="form-label">Descripción del Material</label>
+                            <input type="text" id="material_description_display" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.substance_id.label(class="form-label") }}
+                            {{ form.substance_id(class="form-select") }}
+                            {% if form.substance_id.errors %}<div class="invalid-feedback d-block">{% for error in form.substance_id.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.dosis_substance_value.label(class="form-label") }}
+                            <div class="input-group">
+                                {{ form.dosis_substance_value(class="form-control") }}
+                                <span class="input-group-text" id="substance_unit_display">Unidad</span>
+                            </div>
+                            {% if form.dosis_substance_value.errors %}<div class="invalid-feedback d-block">{% for error in form.dosis_substance_value.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.process_type.label(class="form-label") }}
+                        {{ form.process_type(class="form-select") }}
+                        {% if form.process_type.errors %}<div class="invalid-feedback d-block">{% for error in form.process_type.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.net_weight_ibc_kg.label(class="form-label") }}
+                            {{ form.net_weight_ibc_kg(class="form-control") }}
+                            {% if form.net_weight_ibc_kg.errors %}<div class="invalid-feedback d-block">{% for error in form.net_weight_ibc_kg.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mt-4 pt-2">
+                            <div class="form-check form-switch">
+                                {{ form.apply_remanent(class="form-check-input", role="switch") }}
+                                {{ form.apply_remanent.label(class="form-check-label") }} 
+                                <span class="text-muted">(Por defecto: +{{ "%.0f"|format(default_remanent_value) }} kg)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="total_weight_display" class="form-label">Peso Total (Kilos)</label>
+                        <input type="text" id="total_weight_display" class="form-control" readonly>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.initial_meter_state_m3.label(class="form-label") }}
+                            {{ form.initial_meter_state_m3(class="form-control") }}
+                            {% if form.initial_meter_state_m3.errors %}<div class="invalid-feedback d-block">{% for error in form.initial_meter_state_m3.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.final_meter_state_m3.label(class="form-label") }}
+                            {{ form.final_meter_state_m3(class="form-control") }}
+                            {% if form.final_meter_state_m3.errors %}<div class="invalid-feedback d-block">{% for error in form.final_meter_state_m3.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="meter_difference_display" class="form-label">Diferencia Medidor (m³)</label>
+                        <input type="text" id="meter_difference_display" class="form-control" readonly>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.initial_image.label(class="form-label") }}
+                            {{ form.initial_image(class="form-control") }}
+                            {% if form.initial_image.errors %}<div class="invalid-feedback d-block">{% for error in form.initial_image.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            {# Muestra la imagen actual en modo edición #}
+                            {% if is_edit and entry.initial_image_url %}
+                                <div class="mt-2">
+                                    <small class="text-muted">Imagen actual:</small><br>
+                                    <img src="{{ entry.initial_image_url }}" alt="Imagen inicial" class="img-thumbnail" style="max-width: 150px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.final_image.label(class="form-label") }}
+                            {{ form.final_image(class="form-control") }}
+                            {% if form.final_image.errors %}<div class="invalid-feedback d-block">{% for error in form.final_image.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                            {# Muestra la imagen actual en modo edición #}
+                            {% if is_edit and entry.final_image_url %}
+                                <div class="mt-2">
+                                    <small class="text-muted">Imagen actual:</small><br>
+                                    <img src="{{ entry.final_image_url }}" alt="Imagen final" class="img-thumbnail" style="max-width: 150px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        {# MODIFICADO: Ahora usa form.plant_id en lugar de form.plant #}
+                        {{ form.plant_id.label(class="form-label") }}
+                        {{ form.plant_id(class="form-select") }}
+                        {% if form.plant_id.errors %}<div class="invalid-feedback d-block">{% for error in form.plant_id.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.observations.label(class="form-label") }}
+                        {{ form.observations(class="form-control") }}
+                        {% if form.observations.errors %}<div class="invalid-feedback d-block">{% for error in form.observations.errors %}{{ error }}{% endfor %}</div>{% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {# Scripts para cálculos automáticos y AJAX #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateField = document.getElementById('date');
+            const weekNumberDisplay = document.getElementById('week_number_display');
+            const startTimeField = document.getElementById('start_time');
+            const endTimeField = document.getElementById('end_time');
+            const workingHoursDisplay = document.getElementById('working_hours_display');
+            const materialIdField = document.getElementById('material_id');
+            const materialDescriptionDisplay = document.getElementById('material_description_display');
+            const substanceIdField = document.getElementById('substance_id');
+            const substanceUnitDisplay = document.getElementById('substance_unit_display');
+            const netWeightIbcKgField = document.getElementById('net_weight_ibc_kg');
+            const applyRemanentField = document.getElementById('apply_remanent');
+            const totalWeightDisplay = document.getElementById('total_weight_display');
+            const initialMeterStateField = document.getElementById('initial_meter_state_m3');
+            const finalMeterStateField = document.getElementById('final_meter_state_m3');
+            const meterDifferenceDisplay = document.getElementById('meter_difference_display');
+
+            // CAMPOS DE DEMORAS Y TIEMPO OPERATIVO
+            const delayTypeSelector = document.getElementById('delay_type_selector'); // Nuevo selector principal
+            const delayPumpFields = document.getElementById('delay_pump_fields');
+            const delayElectricFields = document.getElementById('delay_electric_fields');
+            const delayGasFields = document.getElementById('delay_gas_fields');
+            const delayrebalseFields = document.getElementById('delay_rebalse_fields');
+            const delayotrasFields = document.getElementById('delay_otras_fields');
+
+
+            const delayPumpStartField = document.getElementById('delay_pump_start');
+            const delayPumpEndField = document.getElementById('delay_pump_end');
+            const delayElectricStartField = document.getElementById('delay_electric_start');
+            const delayElectricEndField = document.getElementById('delay_electric_end');
+            const delayGasStartField = document.getElementById('delay_gas_start');
+            const delayGasEndField = document.getElementById('delay_gas_end');
+            const delayrebalseStartField = document.getElementById('delay_rebalse_start');
+            const delayrebalseEndField = document.getElementById('delay_rebalse_end');
+            const delayotrasStartField = document.getElementById('delay_otras_start');
+            const delayotrasEndField = document.getElementById('delay_otras_end');
+
+
+
+            const operationalTimeDisplay = document.getElementById('operational_time_display');
+
+            const defaultRemanentValue = parseFloat("{{ default_remanent_value }}");
+
+            function calculateWeekNumber() {
+                const dateValue = dateField.value;
+                if (dateValue) {
+                    const date = new Date(dateValue);
+                    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+                    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+                    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+                    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+                    weekNumberDisplay.value = weekNo;
+                } else {
+                    weekNumberDisplay.value = '';
+                }
+            }
+
+            function calculateWorkingHours() {
+                const startTime = startTimeField.value;
+                const endTime = endTimeField.value;
+                let diffHours = 0;
+
+                if (startTime && endTime && startTime !== '' && endTime !== '') {
+                    const dateValue = dateField.value || new Date().toISOString().split('T')[0];
+                    const start = new Date(`${dateValue}T${startTime}:00`);
+                    let end = new Date(`${dateValue}T${endTime}:00`);
+
+                    if (end <= start) {
+                        end.setDate(end.getDate() + 1);
+                    }
+
+                    const diffMs = end - start;
+                    diffHours = diffMs / (1000 * 60 * 60);
+                    workingHoursDisplay.value = diffHours.toFixed(2);
+                } else {
+                    workingHoursDisplay.value = '';
+                }
+                calculateOperationalTime(diffHours);
+            }
+
+            function calculateDelayDuration(startField, endField) {
+                const startStr = startField.value;
+                const endStr = endField.value;
+                const dateValue = dateField.value || new Date().toISOString().split('T')[0];
+
+                if (startStr && endStr && startStr !== '' && endStr !== '') {
+                    const startDt = new Date(`${dateValue}T${startStr}:00`);
+                    let endDt = new Date(`${dateValue}T${endStr}:00`);
+
+                    if (endDt <= startDt) {
+                        endDt.setDate(endDt.getDate() + 1); 
+                    }
+                    
+                    const diffMs = endDt - startDt;
+                    return diffMs / (1000 * 60 * 60);
+                }
+                return 0;
+            }
+
+            function calculateOperationalTime(totalWorkingHours) {
+                if (typeof totalWorkingHours === 'undefined') {
+                    totalWorkingHours = parseFloat(workingHoursDisplay.value) || 0;
+                }
+
+                let totalDelayHours = 0;
+                // Sumar las demoras de todos los tipos, incluso si no están visibles,
+                // ya que pueden haber sido seleccionadas y luego ocultadas.
+                totalDelayHours += calculateDelayDuration(delayPumpStartField, delayPumpEndField);
+                totalDelayHours += calculateDelayDuration(delayElectricStartField, delayElectricEndField);
+                totalDelayHours += calculateDelayDuration(delayGasStartField, delayGasEndField);
+                totalDelayHours += calculateDelayDuration(delayrebalseStartField, delayrebalseEndField);
+                totalDelayHours += calculateDelayDuration(delayotrasStartField, delayotrasEndField);
+
+                let operationalTime = totalWorkingHours - totalDelayHours;
+                if (operationalTime < 0) {
+                    operationalTime = 0;
+                }
+                operationalTimeDisplay.value = operationalTime.toFixed(2);
+            }
+
+            function fetchMaterialDescription() {
+                const materialId = materialIdField.value;
+                if (materialId && materialId != "0") {
+                    fetch(`/production/get_material_description/${materialId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            materialDescriptionDisplay.value = data.description || 'No encontrada';
+                        })
+                        .catch(error => {
+                            console.error('Error fetching material description:', error);
+                            materialDescriptionDisplay.value = 'Error al cargar';
+                        });
+                } else {
+                    materialDescriptionDisplay.value = '';
+                }
+            }
+
+            function fetchSubstanceUnit() {
+                const substanceId = substanceIdField.value;
+                if (substanceId && substanceId != "0") {
+                    fetch(`/production/get_substance_unit/${substanceId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            substanceUnitDisplay.textContent = data.unit || 'Unidad';
+                        })
+                        .catch(error => {
+                            console.error('Error fetching substance unit:', error);
+                            substanceUnitDisplay.textContent = 'Error';
+                        });
+                } else {
+                    substanceUnitDisplay.textContent = 'Unidad';
+                }
+            }
+
+            function calculateTotalWeight() {
+                let netWeight = parseFloat(netWeightIbcKgField.value) || 0;
+                let totalWeight = netWeight;
+                if (applyRemanentField.checked) {
+                    totalWeight += defaultRemanentValue;
+                }
+                totalWeightDisplay.value = totalWeight.toFixed(2);
+            }
+
+            function calculateMeterDifference() {
+                let initialMeter = parseFloat(initialMeterStateField.value);
+                let finalMeter = parseFloat(finalMeterStateField.value);
+                
+                if (isNaN(initialMeter) || isNaN(finalMeter)) {
+                    meterDifferenceDisplay.value = '';
+                    return;
+                }
+
+                let difference = finalMeter - initialMeter;
+                meterDifferenceDisplay.value = difference.toFixed(2);
+            }
+
+            function toggleDelayFields() {
+                const selectedDelayType = delayTypeSelector.value;
+
+                delayPumpFields.style.display = 'none';
+                delayElectricFields.style.display = 'none';
+                delayGasFields.style.display = 'none';
+                delayrebalseFields.style.display = 'none';
+                delayotrasFields.style.display = 'none';
+
+                delayPumpStartField.value = '';
+                delayPumpEndField.value = '';
+                delayElectricStartField.value = '';
+                delayElectricEndField.value = '';
+                delayGasStartField.value = '';
+                delayGasEndField.value = '';
+                delayrebalseStartField.value = '';
+                delayrebalseEndField.value = '';
+                delayotrasStartField.value = '';
+                delayotrasEndField.value = '';
+                
+                if (selectedDelayType === 'pump') {
+                    delayPumpFields.style.display = 'block';
+                } else if (selectedDelayType === 'electric') {
+                    delayElectricFields.style.display = 'block';
+                } else if (selectedDelayType === 'gas') {
+                    delayGasFields.style.display = 'block';
+                } else if (selectedDelayType === 'rebalse') {
+                    delayrebalseFields.style.display = 'block';
+                } else if (selectedDelayType === 'otras') {
+                    delayotrasFields.style.display = 'block';
+                }
+
+                calculateOperationalTime(); 
+            }
+
+            // Event Listeners
+            dateField.addEventListener('change', calculateWeekNumber);
+            dateField.addEventListener('change', calculateWorkingHours);
+            startTimeField.addEventListener('change', calculateWorkingHours);
+            endTimeField.addEventListener('change', calculateWorkingHours);
+            
+            delayTypeSelector.addEventListener('change', toggleDelayFields);
+            
+            delayPumpStartField.addEventListener('change', calculateOperationalTime);
+            delayPumpEndField.addEventListener('change', calculateOperationalTime);
+            delayElectricStartField.addEventListener('change', calculateOperationalTime);
+            delayElectricEndField.addEventListener('change', calculateOperationalTime);
+            delayGasStartField.addEventListener('change', calculateOperationalTime);
+            delayGasEndField.addEventListener('change', calculateOperationalTime);
+            delayrebalseStartField.addEventListener('change', calculateOperationalTime);
+            delayrebalseEndField.addEventListener('change', calculateOperationalTime);
+            delayotrasStartField.addEventListener('change', calculateOperationalTime);
+            delayotrasEndField.addEventListener('change', calculateOperationalTime);
+
+            materialIdField.addEventListener('change', fetchMaterialDescription);
+            substanceIdField.addEventListener('change', fetchSubstanceUnit);
+            netWeightIbcKgField.addEventListener('input', calculateTotalWeight);
+            applyRemanentField.addEventListener('change', calculateTotalWeight);
+            initialMeterStateField.addEventListener('input', calculateMeterDifference);
+            finalMeterStateField.addEventListener('input', calculateMeterDifference);
+
+            // Initial calculations and visibility toggle on page load
+            calculateWeekNumber();
+            calculateWorkingHours(); 
+            fetchMaterialDescription();
+            fetchSubstanceUnit();
+            calculateTotalWeight();
+            calculateMeterDifference();
+            
+            {% if is_edit and entry %}
+                let delayTypeFound = '';
+                {% if entry.delay_pump_start or entry.delay_pump_end %}
+                    delayTypeFound = 'pump';
+                    delayPumpStartField.value = "{{ entry.delay_pump_start.strftime('%H:%M') if entry.delay_pump_start else '' }}";
+                    delayPumpEndField.value = "{{ entry.delay_pump_end.strftime('%H:%M') if entry.delay_pump_end else '' }}";
+                {% elif entry.delay_electric_start or entry.delay_electric_end %}
+                    delayTypeFound = 'electric';
+                    delayElectricStartField.value = "{{ entry.delay_electric_start.strftime('%H:%M') if entry.delay_electric_start else '' }}";
+                    delayElectricEndField.value = "{{ entry.delay_electric_end.strftime('%H:%M') if entry.delay_electric_end else '' }}";
+                {% elif entry.delay_gas_start or entry.delay_gas_end %}
+                    delayTypeFound = 'gas';
+                    delayGasStartField.value = "{{ entry.delay_gas_start.strftime('%H:%M') if entry.delay_gas_start else '' }}";
+                    delayGasEndField.value = "{{ entry.delay_gas_end.strftime('%H:%M') if entry.delay_gas_end else '' }}";
+                {% elif entry.delay_rebalse_start or entry.delay_rebalse_end %}
+                    delayTypeFound = 'rebalse';
+                    delayrebalseStartField.value = "{{ entry.delay_rebalse_start.strftime('%H:%M') if entry.delay_rebalse_start else '' }}";
+                    delayrebalseEndField.value = "{{ entry.delay_rebalse_end.strftime('%H:%M') if entry.delay_rebalse_end else '' }}";
+                {% elif entry.delay_otras_start or entry.delay_otras_end %}
+                    delayTypeFound = 'otras';
+                    delayotrasStartField.value = "{{ entry.delay_otras_start.strftime('%H:%M') if entry.delay_otras_start else '' }}";
+                    delayotrasEndField.value = "{{ entry.delay_otras_end.strftime('%H:%M') if entry.delay_otras_end else '' }}";
+                
+                    {% endif %}
+
+                delayTypeSelector.value = delayTypeFound; 
+                toggleDelayFields(); 
+                calculateOperationalTime(); 
+            {% else %}
+                delayTypeSelector.value = '';
+                toggleDelayFields();
+            {% endif %}
+        });
+    </script>
+{% endblock content %}

@@ -1,0 +1,55 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\config\substances\list.html #}
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ title }}</h1>
+        {# CORRECCIÓN: Cambiar 'config_bp.new_substance' a 'config.new_substance' #}
+        <a href="{{ url_for('config.new_substance') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Sustancia
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <table class="table table-striped table-hover mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre de la Sustancia</th>
+                <th>Unidad de Medida</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for substance in substances %}
+            <tr>
+                <td>{{ substance.id }}</td>
+                <td>{{ substance.substance_name }}</td>
+                <td>{{ substance.unit_of_measure }}</td>
+                <td>
+                    {# CORRECCIÓN: Cambiar 'config_bp.edit_substance' a 'config.edit_substance' #}
+                    <a href="{{ url_for('config.edit_substance', substance_id=substance.id) }}" class="btn btn-sm btn-info me-2" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {# CORRECCIÓN: Cambiar 'config_bp.delete_substance' a 'config.delete_substance' #}
+                    <a href="{{ url_for('config.delete_substance', substance_id=substance.id) }}" class="btn btn-sm btn-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de que quieres eliminar la sustancia {{ substance.substance_name }} (ID: {{ substance.id }})?')">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

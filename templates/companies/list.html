@@ -1,0 +1,86 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\companies\list.html #}
+
+{% extends 'base.html' %}
+
+{% block content %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ title }}</h1>
+        {# MODIFICACIÓN: Mostrar el botón "Nueva Empresa" solo si el usuario actual es 'superuser' #}
+        {% if current_user.role == 'superuser' %}
+        <a href="{{ url_for('companies.new_company') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Empresa
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Razón Social</th>
+                    <th>Dirección</th>
+                    <th>Localidad</th>
+                    <th>Provincia</th>
+                    <th>País</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+                    <td>{{ company.social_reason }}</td>
+                    <td>{{ company.address }}</td>
+                    <td>{{ company.city }}</td>
+                    <td>{{ company.province }}</td>
+                    <td>{{ company.country }}</td>
+                    <td>
+                        {% if company.is_active %}
+                            <span class="badge bg-success">Activa</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactiva</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {# Editar y Cambiar Estado son para admin y superuser #}
+                        {% if current_user.role == 'admin' or current_user.role == 'superuser' %}
+                        <a href="{{ url_for('companies.edit_company', company_id=company.id) }}" class="btn btn-sm btn-info me-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ url_for('companies.toggle_company_status', company_id=company.id) }}" 
+                           class="btn btn-sm {% if company.is_active %}btn-warning{% else %}btn-success{% endif %} me-2" 
+                           title="{% if company.is_active %}Inactivar{% else %}Activar{% endif %}"
+                           onclick="return confirm('¿Estás seguro de que quieres {% if company.is_active %}inactivar{% else %}activar{% endif %} la empresa {{ company.social_reason }}?');"> {# Añadida confirmación al toggle #}
+                            <i class="fas {% if company.is_active %}fa-ban{% else %}fa-check-circle{% endif %}"></i>
+                        </a>
+                        {% endif %}
+                        {# Eliminar es SOLO para superuser #}
+                        {% if current_user.role == 'superuser' %}
+                        {# MODIFICACIÓN APLICADA: Usar un formulario POST para eliminar #}
+                        <form action="{{ url_for('companies.delete_company', company_id=company.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de que quieres eliminar esta empresa? Esta acción es irreversible.');">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">No hay empresas registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

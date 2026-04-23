@@ -1,0 +1,201 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\reports\dashboard.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ title }}</h1>
+        <small class="text-muted">Bienvenido, {{ current_user.first_name }} {{ current_user.last_name }}!</small>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Total de Registros de Producción (Filtrados)</h5>
+                    <p class="card-text fs-2 text-primary">{{ total_entries }}</p>
+                    <a href="{{ url_for('production.list_daily_data') }}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">{{ kilos_today_title }}</h5>
+                    <p class="card-text fs-2 text-success">{{ "%.2f"|format(kilos_today) }} kg</p>
+                    <small class="text-muted">Actualizado: {{ moment(g.current_time).fromNow() }}</small> 
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Últimos Controles de Calidad (Filtrados)</h5>
+                    {% if latest_quality_controls %}
+                        <ul class="list-group list-group-flush">
+                            {% for qc in latest_quality_controls %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('quality_control.edit_quality_control', control_id=qc.id) }}">{{ qc.date|format_datetime('%d/%m/%Y') }}</a>
+                                    <span class="badge bg-secondary rounded-pill">{{ qc.user.first_name if qc.user else 'N/A' }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="card-text">No hay controles de calidad recientes en este periodo.</p>
+                    {% endif %}
+                    <a href="{{ url_for('quality_control.list_quality_controls') }}" class="btn btn-sm btn-outline-info mt-3">Ver todos</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de Filtros -->
+    <div class="row mt-4">
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Filtros de Producción</h5>
+                    <form method="GET" action="{{ url_for('reports.dashboard') }}" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="filter_date" class="form-label">Fecha Específica:</label>
+                            <input type="date" class="form-control" id="filter_date" name="filter_date" value="{{ request.args.get('filter_date', '') }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="filter_month" class="form-label">Mes:</label>
+                            <select class="form-select" id="filter_month" name="filter_month">
+                                <option value="">Todos</option>
+                                {% for m_num, m_name in months.items() %}
+                                    <option value="{{ m_num }}" {% if request.args.get('filter_month') == m_num|string %}selected{% endif %}>{{ m_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="filter_week" class="form-label">Semana:</label>
+                            <select class="form-select" id="filter_week" name="filter_week">
+                                <option value="">Todas</option>
+                                {% for w in range(1, 54) %}
+                                    <option value="{{ w }}" {% if request.args.get('filter_week') == w|string %}selected{% endif %}>Semana {{ w }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="filter_year" class="form-label">Año:</label>
+                            <select class="form-select" id="filter_year" name="filter_year">
+                                <option value="">Todos</option>
+                                {% for y in years %}
+                                    <option value="{{ y }}" {% if request.args.get('filter_year') == y|string %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary me-2">Aplicar Filtros</button>
+                            <a href="{{ url_for('reports.dashboard') }}" class="btn btn-outline-secondary">Limpiar Filtros</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Nueva Fila para el Gráfico - Ajuste de altura #}
+    <div class="row mt-4">
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm"> {# Eliminado h-100 de aquí #}
+                <div class="card-body">
+                    <h5 class="card-title">Kilos Evaporados por Periodo</h5>
+                    {# Contenedor con altura fija para el gráfico #}
+                    <div style="position: relative; height: 35vh; width: 100%;">
+                        <canvas id="kilosPerDayChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Nueva Fila para Últimos Registros de Producción #}
+    <div class="row mt-4">
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Últimos Registros de Producción (Filtrados)</h5>
+                    {% if latest_production %}
+                        <ul class="list-group list-group-flush">
+                            {% for entry in latest_production %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('production.edit_daily_data', entry_id=entry.id) }}">
+                                        {{ entry.date|format_datetime('%d/%m/%Y') }} - {{ entry.material_rel.material_number if entry.material_rel else 'N/A' }} ({{ "%.2f"|format(entry.total_weight_kg) }} kg)
+                                    </a>
+                                    <span class="badge bg-primary rounded-pill">{{ entry.plant_rel.name if entry.plant_rel else 'N/A' }}</span> 
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="card-text">No hay registros de producción recientes en este periodo.</p>
+                    {% endif %}
+                    <a href="{{ url_for('production.list_daily_data') }}" class="btn btn-sm btn-outline-primary mt-3">Ver todos</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if chart_labels and chart_values %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('kilosPerDayChart').getContext('2d');
+            const labels = {{ chart_labels | tojson }};
+            const values = {{ chart_values | tojson }};
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Kilos Tratados (kg)',
+                        data: values,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Esto es crucial para que la altura del contenedor funcione
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Kilos Tratados por Periodo'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true, 
+                            min: 0,           
+                            {% if chart_values %}
+                            suggestedMax: Math.max(...values) * 1.1,
+                            {% else %}
+                            suggestedMax: 100, 
+                            {% endif %}
+                            title: {
+                                display: true,
+                                text: 'Kilos (kg)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Periodo'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

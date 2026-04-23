@@ -1,0 +1,131 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\config\substances\gas_price.html #}
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title mb-4">Registrar Nuevo Valor del Gas</h2>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.value_usd_per_m3.label(class="form-label") }}
+                        {{ form.value_usd_per_m3(class="form-control", type="number", step="0.001") }}
+                        {% if form.value_usd_per_m3.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.value_usd_per_m3.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title mb-4">Valor Actual del Gas</h2>
+                <p class="fs-4">
+                    {% if current_gas_price %}
+                        {# ACCESO A LOS DATOS DEL DICCIONARIO #}
+                        <strong>{{ "%.3f"|format(current_gas_price.value_usd_per_m3) }} USD/m³</strong>
+                        <small class="text-muted">(Desde el {{ current_gas_price.effective_date | format_datetime }} por {{ current_gas_price.user_first_name }} {{ current_gas_price.user_last_name }})</small>
+                    {% else %}
+                        No hay valores registrados.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 shadow-sm mt-4">
+        <h2 class="card-title mb-4">Historial de Precios del Gas</h2>
+        {% if history %}
+            <div class="mb-4">
+                <canvas id="gasPriceChart"></canvas>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Valor (USD/m³)</th>
+                            <th>Fecha de Registro</th>
+                            <th>Registrado por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in history %}
+                        <tr>
+                            <td>{{ "%.3f"|format(entry.value_usd_per_m3) }}</td>
+                            {# ACCESO A LOS DATOS DEL DICCIONARIO #}
+                            <td>{{ entry.effective_date | format_datetime }}</td>
+                            <td>{{ entry.user_first_name }} {{ entry.user_last_name }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No hay historial de precios del gas para mostrar.</p>
+        {% endif %}
+    </div>
+
+    {% if chart_data %} {# Usa chart_data para el JS #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('gasPriceChart').getContext('2d');
+            const historyData = {{ chart_data | tojson }}; // Usa chart_data, ya es una lista de dicts
+
+            const labels = historyData.map(entry => new Date(entry.effective_date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+            const values = historyData.map(entry => entry.value_usd_per_m3);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Valor USD/m³',
+                        data: values,
+                        borderColor: 'var(--green-primary)',
+                        backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Evolución del Precio del Gas (USD/m³)'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Valor (USD/m³)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fecha'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    {% endif %}
+{% endblock content %}

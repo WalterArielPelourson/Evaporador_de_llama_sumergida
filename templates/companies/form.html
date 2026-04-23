@@ -1,0 +1,68 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\companies\form.html #}
+ {% extends 'base.html' %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card p-4 shadow-sm">
+                <h2 class="card-title text-center mb-4">{% if is_edit %}Editar{% else %}Nueva{% endif %} Empresa</h2>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.social_reason.label(class="form-label") }}
+                        {{ form.social_reason(class="form-control") }}
+                        {% if form.social_reason.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.social_reason.errors %}{{ error }}<br>{% endfor %} {# Añadido <br> para separar errores #}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.address.label(class="form-label") }}
+                        {{ form.address(class="form-control") }}
+                        {% if form.address.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.address.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.city.label(class="form-label") }}
+                        {{ form.city(class="form-control") }}
+                        {% if form.city.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.city.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.province.label(class="form-label") }}
+                        {{ form.province(class="form-control") }}
+                        {% if form.province.errors %}
+                            <div class="invalid-feedback d-block">
+                                {# CORRECCIÓN: Eliminada la llave de apertura extra '{' #}
+                                {% for error in form.province.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.country.label(class="form-label") }}
+                        {{ form.country(class="form-control") }}
+                        {% if form.country.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.country.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label") }}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('companies.list_companies') }}" class="btn btn-secondary">Cancelar</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

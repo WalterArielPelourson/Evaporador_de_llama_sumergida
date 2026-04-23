@@ -1,0 +1,13 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\includes\_flashes.html #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="mt-3"> {# AÑADIDO: Div con margen superior para mejor espaciado #}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div> {# CIERRE DEL DIV AÑADIDO #}
+    {% endif %}
+{% endwith %}

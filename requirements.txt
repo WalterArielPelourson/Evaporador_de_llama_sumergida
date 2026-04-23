@@ -1,0 +1,15 @@
+
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+Werkzeug
+email_validator
+Flask-Migrate
+Flask-Mail
+pandas
+openpyxl
+Flask-Babel
+Flask-Moment
+pytz
+python-dotenv

@@ -1,0 +1,245 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\reports\overview.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ title }}</h1>
+    </div>
+
+    {# === SECCIÓN 1: Información General del Usuario === #}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card p-4 shadow-sm">
+                <h3 class="card-title mb-3">Información General del Usuario</h3>
+                {% if current_user.company %}
+                    <p><strong>Empresa Actual:</strong> {{ current_user.company.social_reason }}</p>
+                {% else %}
+                    <p><strong>Empresa Actual:</strong> N/A (Usuario no asociado a una empresa)</p>
+                {% endif %}
+                <p><strong>Rol:</strong> <span class="badge {% if current_user.role == 'admin' %}bg-primary{% else %}bg-secondary{% endif %}">{{ current_user.role | capitalize }}</span></p>
+            </div>
+        </div>
+    </div>
+
+    {# === SECCIÓN 2: Herramientas de Administración (Solo para administradores) === #}
+    {% if current_user.role == 'admin' %}
+    <div class="row mt-4"> {# Esta es una nueva fila independiente #}
+        <div class="col-md-12">
+            <div class="card p-4 shadow-sm">
+                <h3 class="card-title mb-3">Herramientas de Administración</h3>
+                <p>Accede a registros importantes del sistema.</p>
+                <a href="{{ url_for('audit.view_audit_logs') }}" class="btn btn-info w-auto">
+                    <i class="fas fa-file-alt"></i> Ver Reporte de Auditoría
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {# === NUEVA SECCIÓN: Herramientas de Superusuario (Backup de DB) === #}
+    {% if current_user.role == 'superuser' %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card p-4 shadow-sm">
+                <h3 class="card-title mb-3">Herramientas de Super Usuario</h3>
+                <p>Genera una copia de seguridad de la base de datos principal de la aplicación.</p>
+                <form method="POST" action="{{ url_for('reports.backup_database') }}" class="d-inline">
+                    {{ backup_form.hidden_tag() }} {# Protección CSRF #}
+                    <button type="submit" class="btn btn-danger" 
+                            onclick="return confirm('¿Estás seguro de que quieres generar y descargar un backup de la base de datos? Esto puede tomar un momento y el archivo será grande.');">
+                        <i class="fas fa-database"></i> Generar Backup de DB
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {# === SECCIÓN 3: Último Valor del Gas Registrado === #}
+    <div class="row mt-4"> {# Esta es una nueva fila independiente #}
+        <div class="col-md-6 mb-4"> {# Aquí el div col-md-6 está correcto dentro de su propia fila #}
+            <div class="card p-4 shadow-sm">
+                <h3 class="card-title mb-3">Último Valor del Gas Registrado</h3>
+                {% if current_gas_price %}
+                    <p class="fs-4">
+                    <strong>{{ "%.3f"|format(current_gas_price.value_usd_per_m3) }} USD/m³</strong>
+                    </p>
+                    <p class="text-muted">
+                    (Registrado el {{ current_gas_price.effective_date|format_datetime }} por {{ current_gas_price.user_first_name }} {{ current_gas_price.user_last_name }})
+                    </p>
+                {% else %}
+                    <p>No hay valores de gas registrados aún.</p>
+                {% endif %}
+            </div>
+        </div>    
+    </div>
+
+    {# === SECCIÓN 4: Gráfico: Tendencia Histórica del Precio y Consumo de Gas === #}
+    {# Este div ya era independiente, solo se le agrega un 'mt-4' para consistencia con las separaciones #}
+    <div class="card p-4 shadow-sm mt-4">
+        <h3 class="card-title mb-4">Gráfico: Tendencia Histórica del Precio y Consumo de Gas</h3>
+        <p class="text-muted">Este gráfico muestra la evolución del valor promedio del metro cúbico de gas en USD y opcionalmente el consumo de gas (m³) a lo largo del tiempo.</p>
+        
+        {# Formulario de filtros para el gráfico de precio del gas #}
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports.overview_report') }}" class="row g-3">
+                {{ gas_price_form.hidden_tag() }} {# Protección CSRF #}
+                <div class="col-md-3">
+                    {{ gas_price_form.start_date.label(class="form-label") }}
+                    {{ gas_price_form.start_date(class="form-control") }}
+                    {% for error in gas_price_form.start_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ gas_price_form.end_date.label(class="form-label") }}
+                    {{ gas_price_form.end_date(class="form-control") }}
+                    {% for error in gas_price_form.end_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ gas_price_form.group_by.label(class="form-label") }}
+                    {{ gas_price_form.group_by(class="form-select") }}
+                    {% for error in gas_price_form.group_by.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                {# NUEVO CAMPO: Checkbox para mostrar consumo #}
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
+                        {{ gas_price_form.show_consumption(class="form-check-input", id="showConsumptionSwitch") }}
+                        {{ gas_price_form.show_consumption.label(class="form-check-label", for="showConsumptionSwitch") }}
+                    </div>
+                </div>
+                <div class="col-12 mt-3">
+                    {{ gas_price_form.submit(class="btn btn-primary me-2") }}
+                    <a href="{{ url_for('reports.overview_report') }}" class="btn btn-secondary">Limpiar Filtros</a>
+                </div>
+            </form>
+            {% if gas_price_form.errors %}
+            <div class="alert alert-danger mt-3">
+                <h4>Errores en el formulario del gráfico:</h4>
+                <ul>
+                    {% for field, errors in gas_price_form.errors.items() %}
+                        {% if field != 'csrf_token' %}
+                            <li><strong>{{ field }}:</strong> {{ errors | join(', ') }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        {# Área del gráfico #}
+        <div class="mb-4">
+            <canvas id="gasPriceChartReport"></canvas>
+        </div>
+        
+        {% if gas_price_chart_data %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const ctxReport = document.getElementById('gasPriceChartReport').getContext('2d');
+                const chartData = {{ gas_price_chart_data | tojson }};
+                const showConsumption = {{ gas_price_form.show_consumption.data | tojson }}; // Valor del checkbox
+
+                if (chartData && chartData.length > 0) {
+                    const labelsReport = chartData.map(entry => entry.label);
+                    const pricesData = chartData.map(entry => entry.avg_price);
+                    const consumptionData = chartData.map(entry => entry.total_consumption);
+
+                    const datasets = [
+                        {
+                            label: 'Valor Promedio USD/m³',
+                            data: pricesData,
+                            borderColor: 'rgba(0, 123, 255, 1)', // Azul fuerte
+                            backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                            fill: false,
+                            tension: 0.3,
+                            yAxisID: 'y-price'
+                        }
+                    ];
+
+                    if (showConsumption && consumptionData.some(val => val !== null && val > 0)) { // Añadir dataset de consumo si está activado y hay datos
+                        datasets.push({
+                            label: 'Consumo de Gas (m³)',
+                            data: consumptionData,
+                            borderColor: 'rgba(255, 99, 132, 1)', // Rojo fuerte
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            fill: false,
+                            tension: 0.3,
+                            yAxisID: 'y-consumption'
+                        });
+                    }
+
+                    const scales = {
+                        'y-price': {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Valor (USD/m³)'
+                            },
+                            beginAtZero: false,
+                            grid: {
+                                drawOnChartArea: true,
+                            }
+                        }
+                    };
+
+                    if (showConsumption && consumptionData.some(val => val !== null && val > 0)) {
+                        scales['y-consumption'] = {
+                            type: 'linear',
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Consumo (m³)'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false, // No dibujar cuadrícula para este eje
+                            }
+                        };
+                    }
+
+
+                    new Chart(ctxReport, {
+                        type: 'line',
+                        data: {
+                            labels: labelsReport,
+                            datasets: datasets
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Tendencia del Precio y Consumo de Gas'
+                                }
+                            },
+                            scales: scales
+                        }
+                    });
+                } else {
+                    console.log("No hay datos de precio/consumo de gas para mostrar.");
+                    new Chart(ctxReport, {
+                        type: 'line',
+                        data: { labels: [], datasets: [] },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: { display: true, text: 'No hay datos de precio/consumo de gas con los filtros seleccionados' }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+        {% else %}
+        <div class="alert alert-info mt-3" role="alert">
+            No hay datos de precio/consumo de gas para mostrar con los filtros seleccionados o el reporte no se ha generado.
+        </div>
+        {% endif %}
+    </div>
+{% endblock content %}

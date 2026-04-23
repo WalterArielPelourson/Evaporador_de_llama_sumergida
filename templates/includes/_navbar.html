@@ -1,0 +1,127 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\includes\_navbar.html #}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid">
+        {# El enlace de la marca redirige al dashboard para admin/superuser, o a listado de cargas para viewers #}
+        <a class="navbar-brand" href="{% if current_user.is_authenticated and (current_user.role == 'admin' or current_user.role == 'superuser') %}{{ url_for('reports.dashboard') }}{% else %}{{ url_for('production.list_daily_data') }}{% endif %}"> 
+            <i class="fas fa-industry"></i> App Tratamiento Residuos
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if current_user.is_authenticated %}
+                    {# Menú desplegable para Producción #}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="productionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-chart-bar"></i> Producción
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="productionDropdown">
+                            {# Enlace principal para el listado de cargas diarias (visible para todos los logueados) #}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('production.list_daily_data') }}">
+                                    <i class="fas fa-clipboard-list me-2"></i> Cargas Diarias
+                                </a>
+                            </li>
+                            {# Enlace para crear nueva carga (visible para admin y superuser) #}
+                            {% if current_user.role == 'admin' or current_user.role == 'superuser' %}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('production.new_daily_data') }}">
+                                    <i class="fas fa-plus-circle me-2"></i> Nueva Carga de Producción
+                                </a>
+                            </li>
+                            {% endif %}
+                            {# Enlace: Kilos de Residuo Sólido (visible para admin, superuser, viewer) #}
+                            <li><hr class="dropdown-divider"></li> {# Separador #}
+                            {% if current_user.role in ['admin', 'superuser', 'viewer'] %}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('solid_waste.list_solid_waste') }}">
+                                    <i class="fas fa-dumpster me-2"></i> Kilos de Residuo Sólido
+                                </a>
+                            </li>
+                            {% endif %}
+                            {# NUEVO ENLACE: Controles de Calidad (visible para admin, superuser, viewer) #}
+                            <li><hr class="dropdown-divider"></li> {# Separador #}
+                            {% if current_user.role in ['admin', 'superuser', 'viewer'] %}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('quality_control.list_quality_controls') }}">
+                                    <i class="fas fa-check-circle me-2"></i> Controles de Calidad
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </li> {# Fin del menú desplegable Producción #}
+                {% endif %}
+                
+                {# Menú de Configuración - visible para admin y superuser #}
+                {% if current_user.is_authenticated and (current_user.role == 'admin' or current_user.role == 'superuser') %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownConfig" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-cogs"></i> Configuración
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdownConfig">
+                            <li><a class="dropdown-item" href="{{ url_for('config.gas_price_configuration') }}">Precio del Gas</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('config.list_materials') }}">Gestión de Materiales</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('config.list_substances') }}">Gestión de Sustancias</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('config.remanent_config_view') }}">Config. Remanente</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('config.sertec_price_configuration') }}">Precio SERTEC</a></li>
+                            <li><hr class="dropdown-divider"></li> {# Separador #}
+                            <li><a class="dropdown-item" href="{{ url_for('plants.list_plants') }}">Gestión de Plantas</a></li> {# <-- AÑADIDO: Enlace a Plantas #}
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownAdmin" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-users-cog"></i> Administración
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdownAdmin">
+                            {# Empresas y Usuarios son visibles para admin y superuser #}
+                            <li><a class="dropdown-item" href="{{ url_for('companies.list_companies') }}">Empresas</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('users.list_users') }}">Usuarios</a></li>
+                            {# Reporte de Auditoría es visible para admin y superuser #}
+                            <li><a class="dropdown-item" href="{{ url_for('audit.view_audit_logs') }}">Reporte de Auditoría</a></li>
+                        </ul>
+                    </li>
+                {% endif %}
+                
+                {# CAMBIO: Reportes ahora es un menú desplegable, visible para todos los logueados #}
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-chart-line"></i> Reportes
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('reports.dashboard') }}"><i class="fas fa-chart-pie me-2"></i> Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.overview_report') }}"><i class="fas fa-chart-area me-2"></i> Resumen General</a></li> {# <-- Icono actualizado #}
+                            <li><a class="dropdown-item" href="{{ url_for('reports.kilos_per_hour_report') }}"><i class="fas fa-tachometer-alt me-2"></i> Kilos Tratados por Hora</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.evaporated_remanent_percentage_report') }}"><i class="fas fa-percent me-2"></i> % Evaporado y Remanente</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.treatment_summary_report') }}"><i class="fas fa-file-alt me-2"></i> Resumen de Tratamiento</a></li>
+                            {# NUEVO ENLACE AL REPORTE DE RESIDUOS SÓLIDOS Y SERTEC #}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.solid_waste_sertec_report') }}"><i class="fas fa-recycle me-2"></i> Residuos Sólidos (SERTEC)</a></li>
+                        </ul>
+                    </li> {# Fin del menú desplegable Reportes #}
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle"></i> {{ current_user.first_name }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownUser">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}">Cambiar Contraseña</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

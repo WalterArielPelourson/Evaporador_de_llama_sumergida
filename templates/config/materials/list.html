@@ -1,0 +1,55 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\config\materials\list.html #}
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ title }}</h1>
+        {# MODIFICAR ESTA LÍNEA: Cambiar 'config_bp.new_material' a 'config.new_material' #}
+        <a href="{{ url_for('config.new_material') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Material
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <table class="table table-striped table-hover mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Número de Material</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materials %}
+            <tr>
+                <td>{{ material.id }}</td>
+                <td>{{ material.material_number }}</td>
+                <td>{{ material.description }}</td>
+                <td>
+                    {# MODIFICAR ESTA LÍNEA: Cambiar 'config_bp.edit_material' a 'config.edit_material' #}
+                    <a href="{{ url_for('config.edit_material', material_id=material.id) }}" class="btn btn-sm btn-info me-2" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {# MODIFICAR ESTA LÍNEA: Cambiar 'config_bp.delete_material' a 'config.delete_material' #}
+                    <a href="{{ url_for('config.delete_material', material_id=material.id) }}" class="btn btn-sm btn-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de que quieres eliminar el material {{ material.description }} (ID: {{ material.id }})?')">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

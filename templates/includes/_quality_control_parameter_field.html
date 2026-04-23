@@ -1,0 +1,29 @@
+<!-- D:\Documents\Desktop\App_Trat_residuos\templates\includes\_quality_control_parameter_field.html -->
+{# Renderiza un sub-formulario de parámetro de control de calidad #}
+<div class="row mb-3 align-items-end parameter-entry {% if parameter_field.delete.data == 'True' %}d-none{% endif %}">
+    {# Campo oculto para el ID del parámetro (si existe), crucial para la edición #}
+    {# 'parameter_field' es una instancia de FormField, 'parameter_field.form' es la instancia de QualityControlParameterForm #}
+    {% if parameter_field.id %}
+        <input type="hidden" name="{{ parameter_field.id.name }}" value="{{ parameter_field.id.data or '' }}">
+    {% endif %}
+
+    <div class="col-md-5">
+        {# CORRECCIÓN: Acceder a los campos a través de parameter_field.form #}
+        {{ parameter_field.form.description.label(class="form-label") }}
+        {{ parameter_field.form.description(class="form-control") }}
+        {% for error in parameter_field.form.description.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="col-md-5">
+        {# CORRECCIÓN: Acceder a los campos a través de parameter_field.form #}
+        {{ parameter_field.form.value.label(class="form-label") }}
+        {{ parameter_field.form.value(class="form-control") }}
+        {% for error in parameter_field.form.value.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="col-md-2 text-end">
+        {# Campo oculto para marcar el parámetro para eliminación (usado en JS) #}
+        <input type="hidden" name="{{ parameter_field.delete.name }}" id="{{ parameter_field.delete.id }}" value="{{ parameter_field.delete.data }}">
+        <button type="button" class="btn btn-danger remove-parameter-btn">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+    </div>
+</div>

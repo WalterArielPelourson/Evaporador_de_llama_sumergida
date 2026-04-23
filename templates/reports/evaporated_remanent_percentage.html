@@ -1,0 +1,153 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\reports\evaporated_remanent_percentage.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ title }}</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">Filtros de Reporte</div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports.evaporated_remanent_percentage_report') }}" class="row g-3">
+                {{ form.hidden_tag() }} {# Protección CSRF #}
+                <div class="col-md-3">
+                    {{ form.start_date.label(class="form-label") }}
+                    {{ form.start_date(class="form-control") }}
+                    {% for error in form.start_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.end_date.label(class="form-label") }}
+                    {{ form.end_date(class="form-control") }}
+                    {% for error in form.end_date.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.week_number.label(class="form-label") }}
+                    {{ form.week_number(class="form-control") }}
+                    {% for error in form.week_number.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ form.year.label(class="form-label") }}
+                    {{ form.year(class="form-control") }}
+                    {% for error in form.year.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                    {{ form.user_id.label(class="form-label") }}
+                    {{ form.user_id(class="form-select") }}
+                    {% for error in form.user_id.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="col-12 mt-3">
+                    {{ form.submit(class="btn btn-primary me-2") }}
+                    <a href="{{ url_for('reports.evaporated_remanent_percentage_report') }}" class="btn btn-secondary">Limpiar Filtros</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <h4>Errores en el formulario:</h4>
+        <ul>
+            {% for field, errors in form.errors.items() %}
+                {% if field != 'csrf_token' %}
+                    <li><strong>{{ field }}:</strong> {{ errors | join(', ') }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+
+    {% if total_net_ibc_kg > 0 or total_remanent_kg > 0 %}
+        <div class="card p-4 shadow-sm mt-4">
+            <h3 class="card-title mb-3">Resumen de Pesos y Porcentajes</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Total Peso Evaporado:</strong> {{ "%.2f"|format(total_net_ibc_kg) }} kg</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Total Peso Remanente:</strong> {{ "%.2f"|format(total_remanent_kg) }} kg</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Peso Total General:</strong> {{ "%.2f"|format(total_net_ibc_kg + total_remanent_kg) }} kg</p>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                 <div class="col-md-4">
+                    <p><strong>Porcentaje Evaporado/Peso Total Gral.:</strong> {{ "%.2f"|format(percentage_net_ibc) }} %</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Porcentaje Remanente:</strong> {{ "%.2f"|format(percentage_remanent) }} %</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 shadow-sm mt-4">
+            <h3 class="card-title mb-4">Gráfico: Porcentaje de Evaporado vs. Remanente</h3>
+            <div class="mb-4 d-flex justify-content-center" style="max-width: 500px; margin: auto;">
+                <canvas id="evaporatedRemanentPieChart"></canvas>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const ctx = document.getElementById('evaporatedRemanentPieChart').getContext('2d');
+                const netIbcPercentage = {{ percentage_net_ibc | tojson }};
+                const remanentPercentage = {{ percentage_remanent | tojson }};
+
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Peso Evaporado', 'Peso Remanente'],
+                        datasets: [{
+                            data: [netIbcPercentage, remanentPercentage],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.7)', // Azul para Evaporado
+                                'rgba(255, 99, 132, 0.7)'  // Rojo para Remanente
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Porcentaje de Peso Evaporado vs. Remanente'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed.toFixed(2) + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    {% else %}
+    <div class="alert alert-info mt-3" role="alert">
+        No hay datos para mostrar con los filtros seleccionados o el reporte no se ha generado.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{# D:\Documents\Desktop\App_Trat_residuos\templates\users\list.html #}
+{% extends 'base.html' %}
+
+{% block content %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ title }}</h1>
+        {% if current_user.role == 'admin' or current_user.role == 'superuser' %}
+        <a href="{{ url_for('users.new_user') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Usuario
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Empresa</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.first_name }}</td>
+                    <td>{{ user.last_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="badge {% if user.role == 'superuser' %}bg-warning text-dark{% elif user.role == 'admin' %}bg-primary{% else %}bg-secondary{% endif %}">{{ user.role | capitalize }}</span></td>
+                    <td>{{ user.company.social_reason if user.company else 'N/A' }}</td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {# Editar y Cambiar Estado son para admin y superuser #}
+                        {% if current_user.role == 'admin' or current_user.role == 'superuser' %}
+                            {# No permitir que un admin edite un superuser #}
+                            {% if not (user.role == 'superuser' and current_user.role == 'admin') %}
+                                <a href="{{ url_for('users.edit_user', user_id=user.id) }}" class="btn btn-sm btn-info me-2" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if current_user.id != user.id %} {# No permitir cambiar el estado de la propia cuenta #}
+                                <a href="{{ url_for('users.toggle_user_status', user_id=user.id) }}" 
+                                   class="btn btn-sm {% if user.is_active %}btn-warning{% else %}btn-success{% endif %} me-2" 
+                                   title="{% if user.is_active %}Inactivar{% else %}Activar{% endif %}"
+                                   onclick="return confirm('¿Estás seguro de que quieres {% if user.is_active %}inactivar{% else %}activar{% endif %} al usuario {{ user.first_name }} {{ user.last_name }}?');">
+                                    <i class="fas {% if user.is_active %}fa-ban{% else %}fa-check-circle{% endif %}"></i>
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button class="btn btn-sm btn-info me-2" title="No tienes permiso para editar" disabled><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-sm btn-secondary me-2" title="No tienes permiso para cambiar estado" disabled><i class="fas fa-ban"></i></button>
+                            {% endif %}
+                        {% endif %}
+                        {# Eliminar es para admin y superuser, con más restricciones #}
+                        {% if current_user.role == 'admin' or current_user.role == 'superuser' %}
+                            {# No permitir que un usuario se elimine a sí mismo #}
+                            {% if current_user.id != user.id %}
+                                {# No permitir que un admin elimine un superuser #}
+                                {% if not (user.role == 'superuser' and current_user.role == 'admin') %}
+                                <form action="{{ url_for('users.delete_user', user_id=user.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de que quieres eliminar al usuario {{ user.first_name }} {{ user.last_name }}? Esta acción es irreversible.');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <button class="btn btn-sm btn-danger" title="No tienes permiso para eliminar" disabled><i class="fas fa-trash-alt"></i></button>
+                                {% endif %}
+                            {% else %}
+                                <button class="btn btn-sm btn-danger" title="No puedes eliminar tu propia cuenta" disabled><i class="fas fa-trash-alt"></i></button>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">No hay usuarios registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
