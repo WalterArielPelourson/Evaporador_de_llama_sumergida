@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2><i class="fas fa-wind"></i> Reporte de Operatividad según Clima</h2>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header bg-dark text-white">Configuración de Límites de Operación</div>
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                <div class="col-md-2">{{ form.start_date.label(class="form-label") }}{{ form.start_date(class="form-control") }}</div>
+                <div class="col-md-2">{{ form.end_date.label(class="form-label") }}{{ form.end_date(class="form-control") }}</div>
+                <div class="col-md-2">{{ form.min_temp.label(class="form-label") }}{{ form.min_temp(class="form-control") }}</div>
+                <div class="col-md-2">{{ form.max_temp.label(class="form-label") }}{{ form.max_temp(class="form-control") }}</div>
+                <div class="col-md-2">{{ form.max_wind.label(class="form-label") }}{{ form.max_wind(class="form-control") }}</div>
+                <div class="col-md-2">
+                    {{ form.submit(class="btn btn-primary mt-4 w-100") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if results %}
+    <div class="row mb-4 text-center">
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body"><h3>{{ summary.operable }}</h3> Turnos Operables</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-danger text-white">
+                <div class="card-body"><h3>{{ summary.non_operable }}</h3> Turnos No Operables</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Turno</th>
+                        <th>Temp.</th>
+                        <th>Viento</th>
+                        <th>Lluvia</th>
+                        <th>Estado</th>
+                        <th>Motivo Incumplimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                    <tr class="{{ 'table-success' if item.is_operable else 'table-danger' }}">
+                        <td>{{ item.record.date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ item.record.shift }}</td>
+                        <td>{{ item.record.temperature }}°C</td>
+                        <td>{{ item.record.wind_speed }} Km/h</td>
+                        <td>{{ item.record.precipitation }} mm</td>
+                        <td>
+                            {% if item.is_operable %}
+                                <span class="badge bg-success">OPERABLE</span>
+                            {% else %}
+                                <span class="badge bg-danger">NO OPERABLE</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ item.issues }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

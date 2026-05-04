@@ -283,3 +283,32 @@ class QualityControlParameter(db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+
+
+
+# Condiciones atmosfericas
+
+class AtmosphericCondition(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.Date, nullable=False, default=date.today)
+    shift = db.Column(db.String(20), nullable=False) # 'Mañana', 'Tarde', 'Noche'
+    
+    temperature = db.Column(db.Float, nullable=False) # °C
+    wind_direction = db.Column(db.String(10), nullable=False) # N, S, E, O, NE, etc.
+    wind_speed = db.Column(db.Float, nullable=False) # Km/h
+    humidity = db.Column(db.Float, nullable=False) # %
+    pressure = db.Column(db.Float, nullable=False) # hPa
+    precipitation = db.Column(db.Float, default=0.0) # mm
+    weather_alerts = db.Column(db.Text, nullable=True)
+    
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    company_id = db.Column(db.Integer, db.ForeignKey('company.id'), nullable=False)
+    
+    created_at = db.Column(db.DateTime, default=lambda: UTC.localize(datetime.utcnow()))
+    updated_at = db.Column(db.DateTime, default=lambda: UTC.localize(datetime.utcnow()), onupdate=lambda: UTC.localize(datetime.utcnow()))
+
+    user = db.relationship('User', backref='weather_entries', lazy=True)
+    company = db.relationship('Company', backref='weather_entries', lazy=True)
+
+    def __repr__(self):
+        return f"AtmosphericCondition({self.date}, {self.shift}, Temp: {self.temperature}°C)"

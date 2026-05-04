@@ -6,11 +6,12 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required, current_user
 from functools import wraps
 from extensions import db
-from models import GasPriceHistory, Company, User, DailyProductionData, RemanentConfig, SertecPriceHistory, Plant, QualityControl, SolidWasteData 
-from forms import KilosPerHourReportForm, EvaporatedRemanentReportForm, TreatmentSummaryReportForm, GasPriceTrendReportForm, DatabaseBackupForm, SolidWasteSertecReportForm 
+from models import GasPriceHistory, Company, User, DailyProductionData, RemanentConfig, SertecPriceHistory, Plant, QualityControl, SolidWasteData, AtmosphericCondition 
+from forms import KilosPerHourReportForm, EvaporatedRemanentReportForm, TreatmentSummaryReportForm, GasPriceTrendReportForm, DatabaseBackupForm, SolidWasteSertecReportForm, AtmosphericOperabilityReportForm
 from sqlalchemy.orm import joinedload
 from sqlalchemy import func, case, and_, select as sa_select, literal_column # Importar literal_column para el valor por defecto
 from datetime import datetime, date, timedelta
+
 import calendar
 
 from utils.decorators import role_required 
@@ -863,3 +864,50 @@ def solid_waste_sertec_report():
                            chart_valor_usd=chart_valor_usd,
                            summary_total_kilos_solido=summary_total_kilos_solido,
                            summary_total_valor_usd=summary_total_valor_usd)
+    
+    
+    
+    
+# Datos atmosfericos
+
+@reports_bp.route('/atmospheric-operability', methods=['GET', 'POST'])
+@login_required
+def atmospheric_operability_report():
+    form = AtmosphericOperabilityReportForm(request.form if request.method == 'POST' else None)
+    results = []
+    summary = {"operable": 0, "non_operable": 0}
+
+    if request.method == 'POST' and form.validate():
+        query = AtmosphericCondition.query.filter_by(company_id=current_user.company_id)
+        
+        if form.start_date.data:
+            query = query.filter(AtmosphericCondition.date >= form.start_date.data)
+        if form.end_date.data:
+            query = query.filter(AtmosphericCondition.date <= form.end_date.data)
+        
+        records = query.order_by(AtmosphericCondition.date.desc()).all()
+
+        for r in records:
+            # Lógica de validación de operatividad
+            issues = []
+            if r.temperature > form.max_temp.data: issues.append(f"Temp Alta ({r.temperature}°C)")
+            if r.temperature < form.min_temp.data: issues.append(f"Temp Baja ({r.temperature}°C)")
+            if r.wind_speed > form.max_wind.data: issues.append(f"Viento Fuerte ({r.wind_speed}km/h)")
+            if r.humidity > form.max_humidity.data: issues.append(f"Humedad Alta ({r.humidity}%)")
+            if r.precipitation > form.max_precip.data: issues.append(f"Lluvia Excesiva ({r.precipitation}mm)")
+
+            is_operable = len(issues) == 0
+            if is_operable: summary["operable"] += 1
+            else: summary["non_operable"] += 1
+
+            results.append({
+                'record': r,
+                'is_operable': is_operable,
+                'issues': ", ".join(issues)
+            })
+
+    return render_template('reports/atmospheric_operability.html', 
+                           form=form, 
+                           results=results, 
+                           summary=summary,
+                           title="Reporte de Operatividad Climática")

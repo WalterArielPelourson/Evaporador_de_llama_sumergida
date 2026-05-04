@@ -141,7 +141,7 @@ def create_app(config_class=Config):
     # Importa TODOS los modelos *después* de que 'db' se ha inicializado con la app.
     # MODIFICACIÓN: Se agrega SolidWasteData, QualityControl, QualityControlParameter a las importaciones
     # MODIFICACIÓN: Se agrega Plant
-    from models import User, Company, GasPriceHistory, Material, Substance, RemanentConfig, SertecPriceHistory, DailyProductionData, AuditLog, SolidWasteData, QualityControl, QualityControlParameter, Plant 
+    from models import User, Company, GasPriceHistory, Material, Substance, RemanentConfig, SertecPriceHistory, DailyProductionData, AuditLog, SolidWasteData, QualityControl, QualityControlParameter, Plant, AtmosphericCondition
 
     # Define el user_loader para Flask-Login
     @login_manager.user_loader
@@ -247,6 +247,9 @@ def create_app(config_class=Config):
     from routes.plants import plants_bp 
     app.register_blueprint(plants_bp, url_prefix='/plants')
 
+   
+    from routes.weather import weather_bp
+    app.register_blueprint(weather_bp, url_prefix='/weather')
 
     @app.route('/')
     def index():

@@ -31,6 +31,16 @@
                                 </a>
                             </li>
                             {% endif %}
+
+                            {# --- NUEVO ENLACE: Condiciones Atmosféricas (visible para todos los logueados) --- #}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('weather.list_weather') }}">
+                                    <i class="fas fa-cloud-sun me-2"></i> Condiciones Atmosféricas
+                                </a>
+                            </li>
+                            {# ------------------------------------------------------------------------------ #}
+
                             {# Enlace: Kilos de Residuo Sólido (visible para admin, superuser, viewer) #}
                             <li><hr class="dropdown-divider"></li> {# Separador #}
                             {% if current_user.role in ['admin', 'superuser', 'viewer'] %}
@@ -96,6 +106,10 @@
                             <li><a class="dropdown-item" href="{{ url_for('reports.evaporated_remanent_percentage_report') }}"><i class="fas fa-percent me-2"></i> % Evaporado y Remanente</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('reports.treatment_summary_report') }}"><i class="fas fa-file-alt me-2"></i> Resumen de Tratamiento</a></li>
                             {# NUEVO ENLACE AL REPORTE DE RESIDUOS SÓLIDOS Y SERTEC #}
+                            {# Dentro del dropdown de Reportes en _navbar.html #}
+                            <li><a class="dropdown-item" href="{{ url_for('reports.atmospheric_operability_report') }}">
+                                <i class="fas fa-exclamation-circle me-2"></i> Operatividad Climática
+                            </a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('reports.solid_waste_sertec_report') }}"><i class="fas fa-recycle me-2"></i> Residuos Sólidos (SERTEC)</a></li>
                         </ul>

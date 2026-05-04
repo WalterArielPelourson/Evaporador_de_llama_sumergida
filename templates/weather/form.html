@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-cloud-sun"></i> Registrar Condiciones Atmosféricas</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.date.label(class="form-label") }}
+                                {{ form.date(class="form-control", type="date") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.shift.label(class="form-label") }}
+                                {{ form.shift(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                {{ form.temperature.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.temperature(class="form-control", placeholder="Ej: 25.5") }}
+                                    <span class="input-group-text">°C</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form.humidity.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.humidity(class="form-control", placeholder="0-100") }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form.pressure.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.pressure(class="form-control", placeholder="Ej: 1013") }}
+                                    <span class="input-group-text">hPa</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                {{ form.wind_direction.label(class="form-label") }}
+                                {{ form.wind_direction(class="form-select") }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form.wind_speed.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.wind_speed(class="form-control", placeholder="Ej: 15") }}
+                                    <span class="input-group-text">Km/h</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form.precipitation.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ form.precipitation(class="form-control", placeholder="Ej: 0.5") }}
+                                    <span class="input-group-text">mm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.weather_alerts.label(class="form-label") }}
+                            {{ form.weather_alerts(class="form-control", rows="2", placeholder="Describa si hay alertas vigentes...") }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('weather.list_weather') }}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

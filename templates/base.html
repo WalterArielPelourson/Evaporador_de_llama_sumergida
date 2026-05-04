@@ -1,6 +1,5 @@
 {# D:\Documents\Desktop\App_Trat_residuos\templates\base.html #}
 
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -19,7 +18,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    {% include 'includes/_navbar.html' %} {# Barra de navegación #}
+    {% include 'includes/_navbar.html' %} {# <--- Aquí se cargará el menú con el nuevo link de Clima #}
     <div class="container mt-4">
         {% include 'includes/_flashes.html' %} {# Mensajes flash #}
         {% block content %}{% endblock %} {# Contenido específico de cada página #}
@@ -29,27 +28,19 @@
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.7/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
     
-    <!-- Moment.js para manejo de fechas (requerido por Flask-Moment y para zona horaria) -->
+    <!-- Moment.js y otros scripts... -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
-    <!-- Moment-timezone-with-data.js para soporte completo de zonas horarias -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.33/moment-timezone-with-data.min.js"></script>
-    <!-- Flask-Moment.js -->
-    <script src="{{ url_for('static', filename='js/flask_moment.min.js') }}"></script> {# Asegúrate de tener este archivo en static/js #}
+    <script src="{{ url_for('static', filename='js/flask_moment.min.js') }}"></script>
 
-    <!-- Script JS personalizado -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-    {# Script para configurar la zona horaria por defecto en el cliente usando Flask-Moment #}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Establece la zona horaria por defecto del cliente a la configurada en Flask
-            // Si el usuario tiene una zona horaria preferida configurada, se podría usar esa
-            // Flask-Moment intentará detectarla o usará la del servidor si no se especifica.
-            // Esto asegura que moment.js esté cargado antes de intentar usarlo.
             if (typeof moment !== 'undefined' && typeof moment.tz !== 'undefined') {
                 moment.tz.setDefault("{{ config['BABEL_DEFAULT_TIMEZONE'] }}");
             } else {
-                console.warn("Moment.js o moment-timezone no está completamente cargado. La configuración de zona horaria puede fallar.");
+                console.warn("Moment.js no cargado.");
             }
         });
     </script>

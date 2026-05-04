@@ -510,3 +510,43 @@ class SolidWasteSertecReportForm(FlaskForm):
     end_date = DateField('Fecha de Fin', format='%Y-%m-%d', default=date.today(), validators=[Optional()])
     group_by = SelectField('Agrupar por', choices=[('day', 'Día'), ('week', 'Semana'), ('month', 'Mes'), ('year', 'Año')], default='month', validators=[DataRequired()])
     submit = SubmitField('Generar Reporte')
+    
+    
+    
+    
+# condiciones atmosfericas
+
+class AtmosphericConditionForm(FlaskForm):
+    date = DateField('Fecha', format='%Y-%m-%d', default=date.today, validators=[DataRequired()])
+    shift = SelectField('Turno', choices=[('Mañana', 'Mañana'), ('Tarde', 'Tarde'), ('Noche', 'Noche')], validators=[DataRequired()])
+    
+    temperature = FloatField('Temperatura (°C)', validators=[DataRequired()])
+    wind_direction = SelectField('Dirección del Viento', choices=[
+        ('N', 'Norte'), ('S', 'Sur'), ('E', 'Este'), ('O', 'Oeste'),
+        ('NE', 'Nordeste'), ('NO', 'Noroeste'), ('SE', 'Sudeste'), ('SO', 'Sudoeste')
+    ], validators=[DataRequired()])
+    
+    wind_speed = FloatField('Velocidad del Viento (Km/h)', validators=[DataRequired(), NumberRange(min=0)])
+    humidity = FloatField('Humedad (%)', validators=[DataRequired(), NumberRange(min=0, max=100)])
+    pressure = FloatField('Presión Atmosférica (hPa)', validators=[DataRequired(), NumberRange(min=800, max=1200)])
+    precipitation = FloatField('Precipitaciones (mm)', default=0.0, validators=[Optional(), NumberRange(min=0)])
+    weather_alerts = TextAreaField('Alertas Meteorológicas', validators=[Optional(), Length(max=500)], render_kw={"rows": 2})
+    
+    submit = SubmitField('Guardar Registro Atmosférico')
+    
+    
+    
+# filtros atmosfericos
+
+class AtmosphericOperabilityReportForm(FlaskForm):
+    start_date = DateField('Fecha Inicio', format='%Y-%m-%d', validators=[Optional()])
+    end_date = DateField('Fecha Fin', format='%Y-%m-%d', validators=[Optional()])
+    
+    # Umbrales de configuración
+    max_temp = FloatField('Temp. Máxima Permitida (°C)', default=45.0)
+    min_temp = FloatField('Temp. Mínima Permitida (°C)', default=-5.0)
+    max_wind = FloatField('Velocidad Viento Máx. (Km/h)', default=50.0)
+    max_humidity = FloatField('Humedad Máx. (%)', default=95.0)
+    max_precip = FloatField('Precipitación Máx. (mm)', default=5.0)
+    
+    submit = SubmitField('Generar Reporte de Operatividad')
